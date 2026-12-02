@@ -1,8 +1,9 @@
 package ch.fx.getskyrimed.client;
 
-
 import ch.fx.getskyrimed.combat.CombatUtil;
 import ch.fx.getskyrimed.data.ModAttachments;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,13 +20,13 @@ import static ch.fx.getskyrimed.GetSkyrimed.MOD_ID;
 @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public class CooldownHud {
 
-    private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_FULL_SPRITE = ResourceLocation.withDefaultNamespace("hud/crosshair_attack_indicator_full");
     private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("hud/crosshair_attack_indicator_background");
     private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_PROGRESS_SPRITE = ResourceLocation.withDefaultNamespace("hud/crosshair_attack_indicator_progress");
 
     public static final int WIDTH = 16;
     public static final int HEIGHT = 4;
-    public static final int HORIZONTAL_OFFSET = 20;
+    public static final int HORIZONTAL_OFFSET = 10;
+    public static final int VERTICAL_OFFSET = 11;
 
     @SubscribeEvent
     public static void registerGuiLayers(RegisterGuiLayersEvent event){
@@ -53,11 +54,18 @@ public class CooldownHud {
         final int centreX = graphics.guiWidth() / 2;
         final int centreY = graphics.guiHeight() / 2;
 
-        final int positionX = centreX - HORIZONTAL_OFFSET - (WIDTH / 2);
-        final int positionY = centreY - (HEIGHT / 2);
 
-        graphics.blitSprite(CROSSHAIR_ATTACK_INDICATOR_BACKGROUND_SPRITE, positionX, positionY, WIDTH, HEIGHT);
-        graphics.blitSprite(CROSSHAIR_ATTACK_INDICATOR_PROGRESS_SPRITE, WIDTH, HEIGHT, 0, 0, positionX, positionY, (int)(chargeRatio * 17), HEIGHT);
+        PoseStack pose = graphics.pose();
 
+        pose.pushPose();
+
+        pose.translate(centreX - HORIZONTAL_OFFSET, centreY + VERTICAL_OFFSET, 0);
+        pose.mulPose(Axis.ZP.rotationDegrees(225F));
+
+
+        graphics.blitSprite(CROSSHAIR_ATTACK_INDICATOR_BACKGROUND_SPRITE, -WIDTH / 2, -HEIGHT / 2, WIDTH, HEIGHT);
+        graphics.blitSprite(CROSSHAIR_ATTACK_INDICATOR_PROGRESS_SPRITE, WIDTH, HEIGHT, 0, 0, -WIDTH / 2, -HEIGHT / 2, (int)(chargeRatio * 17), HEIGHT);
+
+        pose.popPose();
     }
 }
