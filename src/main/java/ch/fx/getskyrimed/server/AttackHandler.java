@@ -3,7 +3,6 @@ package ch.fx.getskyrimed.server;
 import ch.fx.getskyrimed.combat.CombatUtil;
 import ch.fx.getskyrimed.data.ModAttachments;
 import ch.fx.getskyrimed.network.HandActionPayload;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,36 +12,38 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public class AttackHandler {
 
-
-    public static void leftHandAttack(HandActionPayload payload, IPayloadContext context) {
+    public static void handAttack(HandActionPayload payload, IPayloadContext context){
 
         Player player = context.player();
 
-        ItemStack offHandItem = player.getItemInHand(InteractionHand.OFF_HAND);
+        InteractionHand interactionHand;
+        if (payload.rightHand()) {
+            interactionHand = InteractionHand.MAIN_HAND;
+        } else if (payload.leftHand()) {
+            interactionHand = InteractionHand.OFF_HAND;
+        } else {
+            return;
+        }
+
+        ItemStack attackItem = player.getItemInHand(interactionHand);
         Entity entityHit = player.level().getEntity(payload.hitId());
         long currentTick = player.level().getGameTime();
 
-        final long attackCooldown = CombatUtil.getAttackCooldown(player, offHandItem);
+        final long attackCooldown = CombatUtil.getAttackCooldown(player, attackItem);
 
-        player.swing(InteractionHand.OFF_HAND, true);
+        player.swing(interactionHand, true);
 
-        double chargeRatio = CombatUtil.getChargeRatio(currentTick, player.getData(ModAttachments.LEFT_HAND_LAST_ATTACK), attackCooldown);
-
-        player.setData(ModAttachments.LEFT_HAND_LAST_ATTACK, currentTick);
-
-
-        if (entityHit == null) {
-            player.sendSystemMessage(Component.literal("Miss"));
-
-        } else if (entityHit == player || !entityHit.isAlive()) {
-            return;
-
-        } else if (player.canInteractWithEntity(entityHit, 1)) {
-            player.sendSystemMessage(Component.literal("An Entity was hit : " + entityHit.getName().getString()));
-            damageEntity(entityHit, player, offHandItem, chargeRatio);
-
+        double chargeRatio;
+        if (payload.rightHand()) {
+            chargeRatio = CombatUtil.getChargeRatio(currentTick, player.getData(ModAttachments.RIGHT_HAND_LAST_ATTACK), attackCooldown);
+            player.setData(ModAttachments.RIGHT_HAND_LAST_ATTACK, currentTick);
         } else {
-            player.sendSystemMessage(Component.literal("How the heck"));
+            chargeRatio = CombatUtil.getChargeRatio(currentTick, player.getData(ModAttachments.LEFT_HAND_LAST_ATTACK), attackCooldown);
+            player.setData(ModAttachments.LEFT_HAND_LAST_ATTACK, currentTick);
+        }
+
+        if (entityHit != null && entityHit != player && entityHit.isAlive() && player.canInteractWithEntity(entityHit, 1)) {
+            damageEntity(entityHit, player, attackItem, chargeRatio);
         }
     }
 

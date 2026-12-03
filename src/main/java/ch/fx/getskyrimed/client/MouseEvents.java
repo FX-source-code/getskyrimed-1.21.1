@@ -29,11 +29,28 @@ public class MouseEvents {
                 event.setSwingHand(false);
 
                 if (hitResult instanceof EntityHitResult entityHit){
-                    PacketDistributor.sendToServer(new HandActionPayload(true, entityHit.getEntity().getId()));
+                    PacketDistributor.sendToServer(new HandActionPayload(true, false, entityHit.getEntity().getId()));
                 }
                 else {
-                    PacketDistributor.sendToServer(new HandActionPayload(true, -1));
+                    PacketDistributor.sendToServer(new HandActionPayload(true, false, -1));
                 }
+            }
+        }
+
+        if (event.isUseItem()) {
+            HitResult hitResult = Minecraft.getInstance().hitResult;
+
+            if (hitResult == null) {
+                return;
+            }
+
+            event.setCanceled(true);
+            event.setSwingHand(false);
+            if (hitResult instanceof EntityHitResult entityHit){
+                PacketDistributor.sendToServer(new HandActionPayload(false, true, entityHit.getEntity().getId()));
+            }
+            else {
+                PacketDistributor.sendToServer(new HandActionPayload(false, true, -1));
             }
         }
     }

@@ -14,7 +14,7 @@ public class ModNetwork {
     @SubscribeEvent
     public static void registerPayloadHandlersEvent(RegisterPayloadHandlersEvent event){
         event.registrar("1").playToServer(HandActionPayload.TYPE, HandActionPayload.STREAM_CODEC,
-                AttackHandler::leftHandAttack
+                AttackHandler::handAttack
         );
     }
 
